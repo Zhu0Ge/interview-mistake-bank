@@ -18,6 +18,14 @@ public class UserContext {
         return USER_ID.get();
     }
 
+    public static Long requireUserId() {
+        Long userId = getUserId();
+        if (userId == null) {
+            throw new BusinessException(401, "未登录或登录已过期, 请先登录");
+        }
+        return userId;
+    }
+
     public static String getUsername() {
         return USERNAME.get();
     }

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.example.bank.common.UserContext;
 
 @RestController
 @RequestMapping("/api/questions")
@@ -39,12 +40,14 @@ public class QuestionController {
 
     @PostMapping
     public Result<Void> create(@RequestBody Question question) {
+        UserContext.requireUserId();
         questionService.create(question);
         return Result.ok("添加成功", null);
     }
 
     @PutMapping("/{id}")
     public Result<Void> update(@PathVariable Long id, @RequestBody Question question) {
+        UserContext.requireUserId();
         question.setId(id);
         questionService.update(question);
         return Result.ok("修改成功", null);
@@ -52,6 +55,7 @@ public class QuestionController {
 
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
+        UserContext.requireUserId();
         questionService.delete(id);
         return Result.ok("删除成功", null);
     }

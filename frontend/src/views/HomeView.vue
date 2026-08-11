@@ -12,7 +12,10 @@
     <el-container>
       <el-header class="header">
         <span>{{ currentTitle }}</span>
-        <el-button link type="danger" @click="logout">退出登录</el-button>
+        <span v-if="hasToken()" class="user-area">
+          <el-button link type="danger" @click="logout">退出登录</el-button>
+        </span>
+        <el-button v-else link type="primary" @click="router.push('/login')">登录</el-button>
       </el-header>
       <el-main>
         <router-view />
@@ -29,6 +32,11 @@ const route = useRoute()
 const router = useRouter()
 const activeMenu = computed(() => route.path)
 const currentTitle = computed(() => route.meta.title || '')
+
+// 用函数而非 computed：localStorage 不是响应式数据，函数调用每次渲染都会重新读取
+function hasToken() {
+  return !!localStorage.getItem('token')
+}
 
 function logout() {
   localStorage.removeItem('token')

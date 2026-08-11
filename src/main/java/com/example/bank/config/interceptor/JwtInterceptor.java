@@ -1,6 +1,5 @@
 package com.example.bank.config.interceptor;
 
-import com.example.bank.common.BusinessException;
 import com.example.bank.common.JwtUtil;
 import com.example.bank.common.UserContext;
 import io.jsonwebtoken.Claims;
@@ -9,12 +8,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * JWT 登录拦截器：校验 token 并把用户信息写入 ThreadLocal
  */
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class JwtInterceptor implements HandlerInterceptor {
 
     private final JwtUtil jwtUtil;
@@ -26,8 +27,9 @@ public class JwtInterceptor implements HandlerInterceptor {
             return true;
         }
         String token = request.getHeader("Authorization");
+        // 游客模式，没有token直接放行
         if (token == null || !token.startsWith("Bearer ")) {
-            throw new BusinessException(401, "未登录或登录已过期");
+            return true;
         }
         try {
             Claims claims = jwtUtil.parseToken(token.substring(7));
@@ -36,8 +38,9 @@ public class JwtInterceptor implements HandlerInterceptor {
             UserContext.set(userId, username);
             return true;
         } catch (Exception e) {
-            throw new BusinessException(401, "未登录或登录已过期");
+            log.warn("解析token失败,按游客处理:{}",e.getMessage());
         }
+        return true;
     }
 
     @Override

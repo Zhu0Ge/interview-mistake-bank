@@ -32,10 +32,16 @@ public class QuizService {
             throw new BusinessException(400, "请先选择模块");
         }
         Long userId = UserContext.getUserId();
-        Question question = questionMapper.selectRandomUnanswered(moduleId, userId);
-        if (question == null) {
+        Question question;
+        if(userId != null) {
+            question = questionMapper.selectRandomUnanswered(moduleId, userId);
+            if (question == null) {
+                question = questionMapper.selectRandom(moduleId);
+            }
+        } else {
             question = questionMapper.selectRandom(moduleId);
         }
+        
         if (question == null) {
             throw new BusinessException(400, "该模块暂无题目");
         }
@@ -59,13 +65,16 @@ public class QuizService {
         String userAnswer = normalize(request.getUserAnswer());
         boolean correct = userAnswer.equals(normalize(question.getAnswer()));
 
-        AnswerRecord record = new AnswerRecord();
-        record.setUserId(userId);
-        record.setQuestionId(question.getId());
-        record.setUserAnswer(userAnswer);
-        record.setIsCorrect(correct ? 1 : 0);
-        record.setAnsweredAt(LocalDateTime.now());
-        answerRecordMapper.insert(record);
+        if(userId != null) {
+            AnswerRecord record = new AnswerRecord();
+            record.setUserId(userId);
+            record.setQuestionId(question.getId());
+            record.setUserAnswer(userAnswer);
+            record.setIsCorrect(correct ? 1 : 0);
+            record.setAnsweredAt(LocalDateTime.now());
+            answerRecordMapper.insert(record);
+        }
+        
 
         return AnswerSubmitResponse.builder()
                 .correct(correct)

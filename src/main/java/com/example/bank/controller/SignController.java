@@ -23,33 +23,28 @@ public class SignController {
      */
     @PostMapping()
     public Result<Void> sign() {
-        signService.sign(UserContext.getUserId());
+        signService.sign(UserContext.requireUserId());
         return Result.ok("签到成功",null);
     }
-
-
-
-
-
 
     /**
      * 今日状态
      */
     @GetMapping("/today")    
     public Result<Boolean> isSigned() {
-        return Result.ok(signService.isSigned(UserContext.getUserId()));
+        return Result.ok(signService.isSigned(UserContext.requireUserId()));
     }
 
     /* 获取本月签到天数 */
     @GetMapping("/count")
     public Result<Long> getSignedCount() {
-        return Result.ok(signService.getSignedCount(UserContext.getUserId()));
+        return Result.ok(signService.getSignedCount(UserContext.requireUserId()));
     }
 
     /* 获取连续签到次数 */
     @GetMapping("/continuous")
     public Result<Long> getContinuousCount() {
-        return Result.ok(signService.getContinuousCount(UserContext.getUserId()));
+        return Result.ok(signService.getContinuousCount(UserContext.requireUserId()));
     }
 
 }
