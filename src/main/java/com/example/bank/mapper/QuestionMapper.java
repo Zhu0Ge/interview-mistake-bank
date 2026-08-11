@@ -5,6 +5,9 @@ import com.example.bank.entity.Question;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import java.util.List;
+
+
 
 @Mapper
 public interface QuestionMapper extends BaseMapper<Question> {
@@ -23,4 +26,10 @@ public interface QuestionMapper extends BaseMapper<Question> {
      */
     @Select("SELECT * FROM t_question WHERE module_id = #{moduleId} AND deleted = 0 ORDER BY RAND() LIMIT 1")
     Question selectRandom(@Param("moduleId") Long moduleId);
+
+    /**
+     * 初始化布隆过滤器
+     */
+    @Select("SELECT id FROM t_question WHERE deleted = 0")
+    List<Long> selectIds();
 }
