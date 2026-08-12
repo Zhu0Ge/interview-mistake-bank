@@ -23,6 +23,7 @@ public class QuizService {
     private final QuestionMapper questionMapper;
     private final AnswerRecordMapper answerRecordMapper;
     private final ModuleService moduleService;
+    private final ReviewService reviewService;
 
     /**
      * 随机取题：优先取没答过的，答完了则随机重复
@@ -73,6 +74,7 @@ public class QuizService {
             record.setIsCorrect(correct ? 1 : 0);
             record.setAnsweredAt(LocalDateTime.now());
             answerRecordMapper.insert(record);
+            reviewService.schedule(userId, question.getId(), correct);
         }
         
 
