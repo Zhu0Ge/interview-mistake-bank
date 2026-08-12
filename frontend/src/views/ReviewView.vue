@@ -45,7 +45,7 @@
       </el-radio-group>
 
       <div style="margin-top: 24px">
-        <el-button type="primary" :disabled="!userAnswer || answered" @click="submit">提交答案</el-button>
+        <el-button type="primary" :disabled="answered || (current.type === 3 ? multiAnswer.length === 0 : !userAnswer)" @click="submit">提交答案</el-button>
         <el-button v-if="answered" type="success" @click="next">下一题</el-button>
       </div>
 
